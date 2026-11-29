@@ -1,0 +1,72 @@
+name: "Fehler melden / Report a bug"
+description: "Etwas funktioniert nicht oder stürzt ab. / Something doesn't work or crashes."
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke, dass du dir die Zeit nimmst! Du kannst auf Deutsch oder Englisch schreiben.
+        Thanks for taking the time! Write in German or English.
+
+        **Bitte keine unveröffentlichten Folgen anhängen.** Die Ausgabe im Terminal reicht fast immer.
+        **Please don't attach unpublished episodes.** The terminal output is almost always enough.
+  - type: textarea
+    id: command
+    attributes:
+      label: "Was hast du eingegeben? / What did you type?"
+      description: "Der Befehl, z. B. / The command, e.g. `audio-help-kit check folge.mp3 --platform spotify`"
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: "Was ist passiert? / What happened?"
+      description: "Kopier die komplette Ausgabe aus dem Terminal hierher. / Paste the complete terminal output."
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Was hast du erwartet? / What did you expect?"
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: "Version"
+      description: "Ausgabe von / output of `audio-help-kit --version`"
+      placeholder: "audio-help-kit 0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: "Betriebssystem / Operating system"
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - "Anderes / Other"
+    validations:
+      required: true
+  - type: dropdown
+    id: filetype
+    attributes:
+      label: "Dateiformat / File format"
+      options:
+        - WAV
+        - MP3
+        - "M4A / AAC"
+        - FLAC
+        - "Anderes / Other"
+    validations:
+      required: false
+  - type: input
+    id: ffmpeg
+    attributes:
+      label: "ffmpeg-Version (optional)"
+      description: "Erste Zeile von / first line of `ffmpeg -version`"
+    validations:
+      required: false

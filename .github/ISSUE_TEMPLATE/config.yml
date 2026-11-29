@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Häufige Fragen"
+    url: https://github.com/saschawilhelm-wq/Audio_-Help_-Kit-/blob/main/docs/faq.de.md
+    about: "Vielleicht ist deine Frage schon beantwortet."
+  - name: "FAQ (English)"
+    url: https://github.com/saschawilhelm-wq/Audio_-Help_-Kit-/blob/main/docs/faq.md
+    about: "Your question may already be answered here."

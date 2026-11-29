@@ -1,0 +1,49 @@
+name: "Rückmeldung / Feedback"
+description: "Wie war es, Audio Help Kit zu benutzen? / How was using Audio Help Kit?"
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Deine Rückmeldung hilft, das Programm für Podcasterinnen und Podcaster verständlicher zu machen. Deutsch oder Englisch ist beides in Ordnung.
+        Your feedback helps make the tool clearer for podcasters. German or English are both fine.
+  - type: dropdown
+    id: used
+    attributes:
+      label: "Was hast du benutzt? / What did you use?"
+      multiple: true
+      options:
+        - "check (prüfen)"
+        - "fix (korrigieren)"
+        - "--platform all"
+    validations:
+      required: true
+  - type: textarea
+    id: unclear
+    attributes:
+      label: "Was war unklar oder verwirrend? / What was unclear or confusing?"
+      description: "Z. B. eine Meldung, die du nicht verstanden hast, oder ein Schritt bei der Installation. / E.g. a message you didn't understand, or an installation step."
+    validations:
+      required: false
+  - type: textarea
+    id: helpful
+    attributes:
+      label: "Was hat geholfen? / What helped?"
+    validations:
+      required: false
+  - type: dropdown
+    id: sound
+    attributes:
+      label: "Hat die korrigierte Datei gut geklungen? / Did the fixed file sound right?"
+      options:
+        - "Ja / Yes"
+        - "Nein / No"
+        - "fix nicht benutzt / Didn't use fix"
+    validations:
+      required: false
+  - type: textarea
+    id: wish
+    attributes:
+      label: "Was fehlt dir? / What's missing?"
+    validations:
+      required: false
