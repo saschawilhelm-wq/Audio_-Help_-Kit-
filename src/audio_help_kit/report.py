@@ -133,7 +133,8 @@ def check_loudness(measurement: Measurement, target: Target) -> CheckResult:
 def check_true_peak(measurement: Measurement, target: Target) -> CheckResult:
     """Do the loudest moments stay below the platform's limit?"""
     value = measurement.true_peak_dbtp
-    limit = target.true_peak
+    limit = target.true_peak_limit(measurement.integrated_lufs)
+    stricter = limit != target.true_peak
     platform = target.name
 
     if value <= limit:
@@ -154,6 +155,19 @@ def check_true_peak(measurement: Measurement, target: Target) -> CheckResult:
         f"Bring the peaks down by about {n} dB, ideally with a limiter "
         f"set to {_num(limit, 'en')} dB true peak."
     )
+    if stricter:
+        rec_de = (
+            f"Weil deine Folge lauter ist, als {platform} empfiehlt, gilt dort eine strengere Grenze "
+            f"von {_num(limit, 'de')} dB True Peak. Am einfachsten: Mach die Folge auf die empfohlene "
+            f"Lautstärke leiser (siehe oben), dann reichen {_num(target.true_peak, 'de')} dB. "
+            "Sonst: " + rec_de
+        )
+        rec_en = (
+            f"Because your episode is louder than {platform} recommends, {platform} asks for a stricter "
+            f"limit of {_num(limit, 'en')} dB true peak. Easiest fix: lower the episode to the recommended "
+            f"loudness (see above), then {_num(target.true_peak, 'en')} dB is enough. "
+            "Otherwise: " + rec_en[0].lower() + rec_en[1:]
+        )
     if value > 0.0:
         return CheckResult(
             "true_peak", "problem", value, limit,

@@ -57,3 +57,12 @@ def test_maintainer_set_platforms_use_podcast_norm():
         assert (target.lufs, target.true_peak) == (-16.0, -1.0)
         assert target.verified is False
         assert "maintainer" in target.note
+
+
+def test_true_peak_if_louder():
+    spotify = t.get_target("spotify")
+    assert spotify.true_peak_if_louder == -2.0
+    assert spotify.true_peak_limit(-14.0) == -1.0
+    assert spotify.true_peak_limit(-13.6) == -1.0  # within margin
+    assert spotify.true_peak_limit(-10.0) == -2.0
+    assert t.get_target("apple_podcasts").true_peak_limit(-10.0) == -1.0

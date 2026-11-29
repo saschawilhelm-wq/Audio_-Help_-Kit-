@@ -15,6 +15,10 @@ import yaml
 
 REQUIRED_FIELDS = ("name", "lufs", "true_peak", "source_url", "checked_on")
 
+LOUDER_MARGIN = 0.5
+"""A file counts as louder than the target (for true_peak_if_louder) only above target + this many LU,
+so measurement rounding doesn't flip the limit back and forth."""
+
 
 class UnknownPlatformError(KeyError):
     """The requested platform is not in platforms.yaml."""
@@ -45,7 +49,17 @@ class Target:
     checked_on: dt.date
     verified: bool = False
     lufs_tolerance: float | None = None
+    true_peak_if_louder: float | None = None
     note: str = ""
+
+    def true_peak_limit(self, integrated_lufs: float) -> float:
+        """True peak limit for a file of this loudness (stricter for loud files, if the platform says so)."""
+        if self.true_peak_if_louder is not None and self.louder_than_target(integrated_lufs):
+            return self.true_peak_if_louder
+        return self.true_peak
+
+    def louder_than_target(self, integrated_lufs: float) -> bool:
+        return integrated_lufs > self.lufs + LOUDER_MARGIN
 
 
 def default_targets_path() -> Path:
@@ -84,6 +98,7 @@ def load_targets(path: Path | None = None) -> dict[str, Target]:
         if isinstance(checked_on, str):
             checked_on = dt.date.fromisoformat(checked_on)
         tolerance = entry.get("lufs_tolerance")
+        tp_if_louder = entry.get("true_peak_if_louder")
         targets[_normalize_key(key)] = Target(
             key=_normalize_key(key),
             name=str(entry["name"]),
@@ -93,6 +108,7 @@ def load_targets(path: Path | None = None) -> dict[str, Target]:
             checked_on=checked_on,
             verified=bool(entry.get("verified", False)),
             lufs_tolerance=float(tolerance) if tolerance is not None else None,
+            true_peak_if_louder=float(tp_if_louder) if tp_if_louder is not None else None,
             note=str(entry.get("note", "")).strip(),
         )
     return targets

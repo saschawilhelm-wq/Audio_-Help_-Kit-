@@ -107,3 +107,14 @@ def test_mono_hint_only_for_mono(sine_wav):
     stereo = build_report(measure(sine_wav(-20.0, channels=2)), SPOTIFY)
     assert [c.check for c in stereo.checks] == ["loudness", "true_peak"]
     assert check_mono(m(-14)) is None  # channel count unknown: no hint
+
+
+def test_stricter_peak_limit_for_loud_files():
+    spotify = get_target("spotify")  # -14 LUFS, -1 dBTP, -2 dBTP if louder
+    loud = check_true_peak(m(-9.0, tp=-1.5), spotify)
+    assert loud.status == "warning" and loud.target == -2.0
+    assert "stricter" in loud.recommendation_en and "strengere" in loud.recommendation_de
+    # at target loudness (within the margin) the normal -1 dBTP limit applies
+    assert check_true_peak(m(-13.7, tp=-1.5), spotify).status == "ok"
+    # platforms without the rule are unaffected
+    assert check_true_peak(m(-9.0, tp=-1.5), get_target("apple_podcasts")).status == "ok"
