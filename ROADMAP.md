@@ -19,9 +19,9 @@ Timelines are rough estimates for one person working part-time.
 
 ## Phase 2: First public release (2 weeks)
 
-- [ ] Documentation: install in three steps, examples, FAQ
+- [x] Documentation: install in three steps, examples, FAQ
 - [ ] Release v0.1 on GitHub
-- [ ] Issue template for feedback
+- [x] Issue template for feedback
 - [ ] 5 testers from the association's podcasts
 
 ## Phase 3: More checks (6 to 8 weeks)
