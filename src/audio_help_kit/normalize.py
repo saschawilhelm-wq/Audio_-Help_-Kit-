@@ -59,6 +59,8 @@ class NormalizeResult:
     """True if loudness is within tolerance and peaks are below the limit."""
     lossy_reencode: bool
     """True if the input was MP3/AAC/... and had to be encoded again."""
+    replaced_existing: bool = False
+    """True if an earlier *_normalized file was replaced (the original is never touched)."""
 
 
 def output_path_for(path: str | Path) -> Path:
@@ -125,6 +127,7 @@ def normalize(path: str | Path, target: Target) -> NormalizeResult:
     if dst == src:  # cannot happen with a suffix, but never risk the original
         raise NormalizeError("Output path would overwrite the original.")
     tmp = dst.with_name(f".{dst.stem}.partial{dst.suffix}")
+    replaced_existing = dst.exists()
 
     info = probe(src)
     before = measure(src)
@@ -160,4 +163,5 @@ def normalize(path: str | Path, target: Target) -> NormalizeResult:
         limited=used_ceiling is not None,
         reached_target=loudness_ok and peak_ok,
         lossy_reencode=info.codec in LOSSY_CODECS,
+        replaced_existing=replaced_existing,
     )

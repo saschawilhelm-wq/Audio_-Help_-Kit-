@@ -78,3 +78,11 @@ def test_fix_refuses_all(sine_wav):
 def test_bad_language(sine_wav):
     result = runner.invoke(app, ["check", str(sine_wav(-20.0)), "--lang", "fr"])
     assert result.exit_code == 2
+
+
+def test_fix_twice_says_replaced(sine_wav):
+    src = sine_wav(-20.0)
+    runner.invoke(app, ["fix", str(src), "-p", "spotify", "-l", "en"])
+    result = runner.invoke(app, ["fix", str(src), "-p", "apple_podcasts", "-l", "en"])
+    assert result.exit_code == 0, result.output
+    assert "earlier normalized version" in result.output

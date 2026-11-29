@@ -11,6 +11,7 @@ Read README.md and ROADMAP.md before starting any task. Work phase by phase, don
 - Python 3.11+, package managed with `pyproject.toml`
 - Loudness measurement via ffmpeg's `ebur128` filter (ffmpeg must be installed; check at startup and give a clear error with install hint if missing)
 - Fallback for measurement if needed: `pyloudnorm`
+- `PyYAML` to read `targets/platforms.yaml`
 - CLI first with `typer`. GUI comes in Phase 4, not before
 - Platform targets live in `targets/platforms.yaml`, never hardcoded. Each entry has `lufs`, `true_peak`, `source_url`, `checked_on`
 - Output files are always new files next to the original, suffix `_normalized`. Never overwrite or modify the input

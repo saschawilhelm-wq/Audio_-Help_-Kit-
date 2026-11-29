@@ -37,6 +37,7 @@ TEXT = {
         "after": "Nachher",
         "written": "Neue Datei gespeichert: {path}",
         "untouched": "Deine Originaldatei wurde nicht verändert.",
+        "replaced": "Eine frühere normalisierte Fassung mit diesem Namen wurde ersetzt.",
         "gain": "Lautstärke geändert um {gain} dB.",
         "limited": "Die lautesten Spitzen wurden mit einem Limiter abgefangen, damit nichts verzerrt.",
         "lossy": "Die Datei wurde dafür neu kodiert. Bei MP3 oder AAC kostet das ein klein wenig Qualität. "
@@ -55,6 +56,7 @@ TEXT = {
         "after": "After",
         "written": "New file saved: {path}",
         "untouched": "Your original file was not changed.",
+        "replaced": "An earlier normalized version with this name was replaced.",
         "gain": "Level changed by {gain} dB.",
         "limited": "The loudest peaks were caught with a limiter so nothing distorts.",
         "lossy": "The file had to be encoded again for this. With MP3 or AAC that costs a tiny bit of "
@@ -116,11 +118,11 @@ def _measure(file: Path, lang: str) -> Measurement:
     raise AssertionError("unreachable")
 
 
-def _print_measurement(m: Measurement, lang: str) -> None:
+def _print_measurement(m: Measurement, lang: str, indent: str = "") -> None:
     line = TEXT[lang]["measured"].format(
         i=_num(m.integrated_lufs, lang), tp=_num(m.true_peak_dbtp, lang), lra=_num(m.loudness_range_lu, lang)
     )
-    typer.secho(line, dim=True)
+    typer.secho(indent + line, dim=True)
 
 
 def _print_check(check: CheckResult, lang: str) -> None:
@@ -139,12 +141,14 @@ def _print_file_notes(report: Report, lang: str) -> None:
             _print_check(check, lang)
 
 
-def _print_report(report: Report, lang: str, title: str | None = None) -> None:
+def _print_report(report: Report, lang: str, title: str | None = None, show_measurement: bool = False) -> None:
     status = report.status
     heading = title or report.target.name
     typer.echo("")
     typer.secho(f"{heading}  ", bold=True, nl=False)
     typer.secho(f"● {STATUS_LABEL[lang][status]}", fg=STATUS_COLOR[status], bold=True)
+    if show_measurement:
+        _print_measurement(report.measurement, lang, indent="  ")
     for check in report.checks:
         if check.check not in FILE_LEVEL_CHECKS:
             _print_check(check, lang)
@@ -200,10 +204,8 @@ def fix(
     typer.secho(file.name, bold=True)
     before = build_report(result.before, target)
     _print_file_notes(before, lang)
-    _print_report(before, lang, f"{t['before']} ({target.name})")
-    _print_measurement(result.before, lang)
-    _print_report(build_report(result.after, target), lang, f"{t['after']} ({target.name})")
-    _print_measurement(result.after, lang)
+    _print_report(before, lang, f"{t['before']} ({target.name})", show_measurement=True)
+    _print_report(build_report(result.after, target), lang, f"{t['after']} ({target.name})", show_measurement=True)
 
     typer.echo("")
     typer.echo(t["gain"].format(gain=_num(result.gain_db, lang, signed=True)))
@@ -214,6 +216,8 @@ def fix(
     if not result.reached_target:
         typer.secho(t["missed"], fg=typer.colors.RED)
     typer.secho(t["written"].format(path=result.output_path), fg=typer.colors.GREEN, bold=True)
+    if result.replaced_existing:
+        typer.echo(t["replaced"])
     typer.echo(t["untouched"])
 
 

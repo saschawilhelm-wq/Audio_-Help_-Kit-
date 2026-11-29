@@ -94,3 +94,31 @@ def test_mp3_stays_mp3(sine_wav, tmp_path):
 
 def test_output_name():
     assert output_path_for("/x/My Episode 12.m4a").name == "My Episode 12_normalized.m4a"
+
+
+def test_m4a_stays_m4a(sine_wav, tmp_path):
+    wav = sine_wav(-24.0)
+    m4a = tmp_path / "episode.m4a"
+    enc = subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", str(wav), "-c:a", "aac", "-b:a", "128k", str(m4a)],
+        capture_output=True,
+    )
+    if enc.returncode != 0:
+        pytest.skip("ffmpeg has no AAC encoder")
+    result = normalize(m4a, SPOTIFY)
+    assert result.output_path.name == "episode_normalized.m4a"
+    info = probe(result.output_path)
+    assert (info.codec, info.sample_rate, info.channels) == ("aac", 48000, 2)
+    assert result.lossy_reencode
+    assert_on_target(result, SPOTIFY)
+
+
+def test_second_run_replaces_own_output_only(sine_wav):
+    src = sine_wav(-20.0)
+    original = sha256(src)
+    first = normalize(src, SPOTIFY)
+    assert not first.replaced_existing
+    second = normalize(src, APPLE)
+    assert second.replaced_existing and second.output_path == first.output_path
+    assert measure(second.output_path).integrated_lufs == pytest.approx(APPLE.lufs, abs=0.5)
+    assert sha256(src) == original

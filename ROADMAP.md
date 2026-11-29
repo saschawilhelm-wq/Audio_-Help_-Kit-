@@ -5,17 +5,17 @@ Timelines are rough estimates for one person working part-time.
 ## Phase 0: Foundation (1 to 2 weeks)
 
 - [x] Repository, MIT license, README
-- [ ] Tech stack decided: Python, ffmpeg (ebur128 filter) for measurement, CLI first
-- [ ] Platform target table as its own data file with source and date per entry (Spotify, Apple Podcasts, YouTube, Amazon Music, Deezer)
+- [x] Tech stack decided: Python, ffmpeg (ebur128 filter) for measurement, CLI first
+- [x] Platform target table as its own data file with source and date per entry (Spotify, Apple Podcasts, YouTube, Amazon Music, Deezer)
 - [ ] Test material: 5 to 10 real episodes (with permission, anonymized) covering too quiet, too loud, clipping, level jumps between speakers
 
 ## Phase 1: Loudness core (4 to 6 weeks)
 
-- [ ] Read WAV, MP3, M4A
-- [ ] Measure integrated loudness, true peak, loudness range
-- [ ] Plain-language report: what is, what should be, what to do. Traffic light, not a wall of numbers
-- [ ] Optional correction: normalize to platform target, true peak limiting, output as new file, original untouched
-- [ ] Command line interface
+- [x] Read WAV, MP3, M4A
+- [x] Measure integrated loudness, true peak, loudness range
+- [x] Plain-language report: what is, what should be, what to do. Traffic light, not a wall of numbers
+- [x] Optional correction: normalize to platform target, true peak limiting, output as new file, original untouched
+- [x] Command line interface
 
 ## Phase 2: First public release (2 weeks)
 
