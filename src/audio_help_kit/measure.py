@@ -45,6 +45,11 @@ class FFmpegNotFoundError(RuntimeError):
 class MeasurementError(RuntimeError):
     """ffmpeg could not read or measure the file."""
 
+    def __init__(self, message_en: str, message_de: str | None = None) -> None:
+        super().__init__(message_en)
+        self.message_en = message_en
+        self.message_de = message_de or message_en
+
 
 @dataclass(frozen=True)
 class Measurement:
@@ -94,7 +99,9 @@ def probe(path: str | Path) -> AudioInfo:
         data = json.loads(result.stdout or "{}")
         stream = data["streams"][0]
     except (json.JSONDecodeError, KeyError, IndexError):
-        raise MeasurementError(f"ffprobe found no audio in {path.name}.") from None
+        raise MeasurementError(
+            f"No audio found in {path.name}.", f"In {path.name} wurde keine Tonspur gefunden."
+        ) from None
     bit_rate = stream.get("bit_rate") or data.get("format", {}).get("bit_rate")
     return AudioInfo(
         codec=stream["codec_name"],
@@ -169,7 +176,10 @@ def measure(path: str | Path, *, dual_mono: bool = False) -> Measurement:
     result = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
     if result.returncode != 0:
         tail = "\n".join(result.stderr.strip().splitlines()[-5:])
-        raise MeasurementError(f"ffmpeg could not read {path.name}:\n{tail}")
+        raise MeasurementError(
+            f"{path.name} could not be read. Is it an audio file?\n{tail}",
+            f"{path.name} konnte nicht gelesen werden. Ist es eine Audiodatei?\n{tail}",
+        )
     measurement = parse_ebur128_summary(result.stderr)
     channels = _parse_channels(result.stderr)
     if channels is not None:
@@ -178,5 +188,8 @@ def measure(path: str | Path, *, dual_mono: bool = False) -> Measurement:
             measurement.loudness_range_lu, channels,
         )
     if math.isinf(measurement.true_peak_dbtp) or measurement.integrated_lufs <= -70.0:
-        raise MeasurementError(f"{path.name} seems to be silent, there is nothing to measure.")
+        raise MeasurementError(
+            f"{path.name} seems to be silent, there is nothing to measure.",
+            f"{path.name} scheint stumm zu sein, da gibt es nichts zu messen.",
+        )
     return measurement
