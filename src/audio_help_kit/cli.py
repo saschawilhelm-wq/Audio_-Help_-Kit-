@@ -9,6 +9,7 @@ from pathlib import Path
 
 import typer
 
+from . import __version__
 from .measure import FFmpegNotFoundError, Measurement, MeasurementError, find_ffmpeg, measure
 from .normalize import NormalizeError, normalize
 from .report import CheckResult, Report, build_report
@@ -69,6 +70,22 @@ TEXT = {
         "write_failed": "The new file could not be written:",
     },
 }
+
+def _version_callback(value: bool) -> None:
+    if value:
+        typer.echo(f"audio-help-kit {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def main(
+    version: bool = typer.Option(
+        False, "--version", callback=_version_callback, is_eager=True,
+        help="Show the version and exit. / Version anzeigen.",
+    ),
+) -> None:
+    """Loudness check and normalization for podcasts. / Lautheits-Check und Normalisierung für Podcasts."""
+
 
 LANG_OPTION = typer.Option("de", "--lang", "-l", help="de (Deutsch) or en (English)")
 PLATFORM_HELP = "Platform / Plattform: " + ", ".join(available_platforms())

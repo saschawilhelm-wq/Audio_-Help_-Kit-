@@ -86,3 +86,11 @@ def test_fix_twice_says_replaced(sine_wav):
     result = runner.invoke(app, ["fix", str(src), "-p", "apple_podcasts", "-l", "en"])
     assert result.exit_code == 0, result.output
     assert "earlier normalized version" in result.output
+
+
+def test_version():
+    from audio_help_kit import __version__
+
+    result = runner.invoke(app, ["--version"])
+    assert result.exit_code == 0
+    assert result.output.strip() == f"audio-help-kit {__version__}"
