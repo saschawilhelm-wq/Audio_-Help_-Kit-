@@ -6,7 +6,8 @@
 #   true_peak     maximum true peak in dBTP
 #   source_url    where the values come from
 #   checked_on    date the source was last read (YYYY-MM-DD)
-#   verified      true only if the values are stated on an official page of the platform
+#   verified      true only if the values are stated on an official page of the platform;
+#                 false means the maintainer chose the value (see note)
 #   note          what the source actually says, and any caveat
 # Optional:
 #   lufs_tolerance  allowed deviation in LU, if the platform states one
@@ -42,38 +43,41 @@ apple_podcasts:
 
 youtube:
   name: YouTube
-  lufs: -14.0
+  lufs: -16.0
   true_peak: -1.0
   source_url: https://support.google.com/youtube/answer/1722171
   checked_on: 2026-11-29
   verified: false
   note: >-
-    UNVERIFIED. YouTube's official upload specifications state no loudness target.
-    -14 LUFS is the widely reported playback reference (observed via "Stats for nerds"),
-    -1 dBTP is a common safety margin, not a YouTube figure.
+    NOT OFFICIALLY CONFIRMED. YouTube's official upload specifications state no
+    loudness target. Value set by the maintainer: -16 LUFS / -1 dBTP, the podcast
+    norm (same as Apple Podcasts). YouTube is widely reported to only turn loud
+    files down (reference around -14 LUFS), so -16 is not changed on playback.
 
 amazon_music:
   name: Amazon Music
-  lufs: -14.0
-  true_peak: -2.0
+  lufs: -16.0
+  true_peak: -1.0
   source_url: https://developer.amazon.com/en-US/docs/alexa/flashbriefing/normalizing-the-loudness-of-audio-content.html
   checked_on: 2026-11-29
   verified: false
   note: >-
-    UNVERIFIED for Amazon Music podcasts: no official Amazon Music podcast loudness
-    figure was found. The values come from Amazon's official Alexa guidance
-    ("Program loudness for Alexa should average -14 dB LUFS/LKFS", "true-peak value
-    should not exceed -2 dBFS"), which covers audio played by Alexa skills.
+    NOT OFFICIALLY CONFIRMED. Amazon publishes no loudness figure for Amazon Music
+    podcasts; its official help only describes the listener's normalization switch.
+    Value set by the maintainer: -16 LUFS / -1 dBTP, the podcast norm (same as Apple
+    Podcasts). For reference, Amazon's official Alexa guidance (source_url) asks for
+    -14 LUFS and -2 dBFS true peak, but that covers audio played by Alexa skills.
 
 deezer:
   name: Deezer
-  lufs: -15.0
+  lufs: -16.0
   true_peak: -1.0
   source_url: https://support.deezer.com/hc/en-gb/articles/360005369938-Volume-Normalization-on-Deezer
   checked_on: 2026-11-29
   verified: false
   note: >-
-    UNVERIFIED. Deezer's support page confirms that volume normalization exists but
-    gives no number. -15 LUFS is reported by a Deezer staff reply in the Deezer
-    community forum and by third parties. -1 dBTP is a common safety margin, not a
-    Deezer figure.
+    NOT OFFICIALLY CONFIRMED. Deezer's support page confirms that volume
+    normalization exists but gives no number. Value set by the maintainer:
+    -16 LUFS / -1 dBTP, the podcast norm (same as Apple Podcasts). For reference,
+    -15 LUFS is reported for Deezer's music normalization by a Deezer staff reply
+    in the community forum and by third parties.

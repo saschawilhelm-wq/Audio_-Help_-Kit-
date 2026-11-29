@@ -49,3 +49,11 @@ def test_custom_file(tmp_path):
     )
     target = t.get_target("radio", custom)
     assert target.lufs == -23.0 and target.verified is False
+
+
+def test_maintainer_set_platforms_use_podcast_norm():
+    for key in ("youtube", "amazon_music", "deezer"):
+        target = t.get_target(key)
+        assert (target.lufs, target.true_peak) == (-16.0, -1.0)
+        assert target.verified is False
+        assert "maintainer" in target.note
