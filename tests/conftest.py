@@ -13,6 +13,24 @@ SAMPLE_RATE = 48_000
 SINE_FREQ = 997.0
 
 
+def write_wav(path: Path, signal: np.ndarray, *, channels: int = 2, sample_rate: int = SAMPLE_RATE) -> Path:
+    """Write a mono float signal (-1..1) as 24-bit PCM WAV, same signal in every channel."""
+    frames = np.repeat(np.asarray(signal)[:, None], channels, axis=1)
+    ints = np.round(np.clip(frames, -1, 1) * (2**23 - 1)).astype("<i4")
+    raw = ints.view(np.uint8).reshape(-1, 4)[:, :3].tobytes()  # little-endian 24-bit
+    with wave.open(str(path), "wb") as wav:
+        wav.setnchannels(channels)
+        wav.setsampwidth(3)
+        wav.setframerate(sample_rate)
+        wav.writeframes(raw)
+    return path
+
+
+def sine(level_dbfs: float, seconds: float, freq: float = SINE_FREQ, sample_rate: int = SAMPLE_RATE) -> np.ndarray:
+    t = np.arange(int(seconds * sample_rate)) / sample_rate
+    return 10 ** (level_dbfs / 20) * np.sin(2 * np.pi * freq * t)
+
+
 def write_sine_wav(
     path: Path,
     level_dbfs: float,
@@ -23,18 +41,7 @@ def write_sine_wav(
     sample_rate: int = SAMPLE_RATE,
 ) -> Path:
     """Write a sine with peak level ``level_dbfs`` as 24-bit PCM WAV, same signal in every channel."""
-    t = np.arange(int(seconds * sample_rate)) / sample_rate
-    amplitude = 10 ** (level_dbfs / 20)
-    signal = amplitude * np.sin(2 * np.pi * freq * t)
-    frames = np.repeat(signal[:, None], channels, axis=1)
-    ints = np.round(frames * (2**23 - 1)).astype("<i4")
-    raw = ints.view(np.uint8).reshape(-1, 4)[:, :3].tobytes()  # little-endian 24-bit
-    with wave.open(str(path), "wb") as wav:
-        wav.setnchannels(channels)
-        wav.setsampwidth(3)
-        wav.setframerate(sample_rate)
-        wav.writeframes(raw)
-    return path
+    return write_wav(path, sine(level_dbfs, seconds, freq, sample_rate), channels=channels, sample_rate=sample_rate)
 
 
 def expected_sine_lufs(level_dbfs: float, channels: int) -> float:
@@ -49,5 +56,24 @@ def sine_wav(tmp_path):
     def make(level_dbfs: float, channels: int = 2, seconds: float = 10.0, name: str | None = None) -> Path:
         name = name or f"sine_{level_dbfs:+.0f}dBFS_{channels}ch.wav"
         return write_sine_wav(tmp_path / name, level_dbfs, seconds=seconds, channels=channels)
+
+    return make
+
+
+@pytest.fixture
+def burst_wav(tmp_path):
+    """Quiet sine with short loud bursts: low loudness, high peaks, so normalizing needs the limiter.
+
+    burst_wav(base_dbfs=-30, burst_dbfs=-2) -> Path
+    """
+
+    def make(base_dbfs: float = -30.0, burst_dbfs: float = -2.0, seconds: float = 10.0, channels: int = 2) -> Path:
+        signal = sine(base_dbfs, seconds)
+        loud = sine(burst_dbfs, seconds)
+        burst = np.zeros_like(signal, dtype=bool)
+        for start in range(0, len(signal), SAMPLE_RATE):  # 2 ms burst every second
+            burst[start : start + SAMPLE_RATE // 500] = True
+        signal[burst] = loud[burst]
+        return write_wav(tmp_path / "bursts.wav", signal, channels=channels)
 
     return make
