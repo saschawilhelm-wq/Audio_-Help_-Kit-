@@ -4,7 +4,7 @@ import datetime as dt
 import pytest
 
 from audio_help_kit.measure import Measurement, measure
-from audio_help_kit.report import build_report, check_loudness, check_true_peak
+from audio_help_kit.report import build_report, check_loudness, check_mono, check_true_peak
 from audio_help_kit.targets import Target, get_target
 
 SPOTIFY = Target(
@@ -97,3 +97,13 @@ def test_report_from_real_measurement(sine_wav):
 def test_language_switch(lang):
     r = check_loudness(m(-20.0), SPOTIFY)
     assert r.message(lang) == (r.message_en if lang == "en" else r.message_de)
+
+
+def test_mono_hint_only_for_mono(sine_wav):
+    mono = build_report(measure(sine_wav(-20.0, channels=1)), SPOTIFY)
+    assert [c.check for c in mono.checks] == ["loudness", "true_peak", "mono"]
+    assert mono.checks[-1].status == "ok"
+    assert "mono" in mono.checks[-1].message_en and "mono" in mono.checks[-1].message_de
+    stereo = build_report(measure(sine_wav(-20.0, channels=2)), SPOTIFY)
+    assert [c.check for c in stereo.checks] == ["loudness", "true_peak"]
+    assert check_mono(m(-14)) is None  # channel count unknown: no hint

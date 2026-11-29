@@ -183,10 +183,36 @@ def check_true_peak(measurement: Measurement, target: Target) -> CheckResult:
     )
 
 
+def check_mono(measurement: Measurement) -> CheckResult | None:
+    """Hint for mono files. Returns None for stereo or unknown channel count.
+
+    Loudness is measured per ITU-R BS.1770, as the platforms do. A mono file is
+    played on both speakers, so it sounds slightly louder than a stereo file with
+    the same reading. That is worth knowing, not a fault.
+    """
+    if measurement.channels != 1:
+        return None
+    return CheckResult(
+        "mono", "ok", 1.0, 1.0,
+        message_de=(
+            "Deine Folge ist mono (ein Kanal). Für Sprache ist das völlig in Ordnung. Gemessen wird "
+            "so, wie die Plattformen messen. Über zwei Lautsprecher oder Kopfhörer kann eine Mono-Datei "
+            "etwas lauter wirken als eine Stereo-Datei mit demselben Messwert."
+        ),
+        message_en=(
+            "Your episode is mono (one channel). That is perfectly fine for speech. It is measured the "
+            "way the platforms measure. On two speakers or headphones a mono file can sound a little "
+            "louder than a stereo file with the same reading."
+        ),
+        recommendation_de="Hier ist nichts zu tun.",
+        recommendation_en="Nothing to do here.",
+    )
+
+
 def build_report(measurement: Measurement, target: Target) -> Report:
     """All loudness checks for one platform."""
-    return Report(
-        target=target,
-        measurement=measurement,
-        checks=[check_loudness(measurement, target), check_true_peak(measurement, target)],
-    )
+    checks = [check_loudness(measurement, target), check_true_peak(measurement, target)]
+    mono = check_mono(measurement)
+    if mono is not None:
+        checks.append(mono)
+    return Report(target=target, measurement=measurement, checks=checks)

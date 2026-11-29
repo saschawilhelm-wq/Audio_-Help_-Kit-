@@ -14,6 +14,7 @@ def test_stereo_sine_loudness_and_peak(sine_wav, level_dbfs):
 
 def test_mono_sine_reads_3_lu_lower_than_stereo(sine_wav):
     result = m.measure(sine_wav(-20.0, channels=1))
+    assert result.channels == 1
     assert result.integrated_lufs == pytest.approx(expected_sine_lufs(-20.0, 1), abs=0.5)
 
 
@@ -66,3 +67,12 @@ def test_parse_summary():
     Peak:       -0.4 dBFS
 """
     assert m.parse_ebur128_summary(log) == m.Measurement(-18.2, -0.4, 6.3)
+
+
+def test_channel_count(sine_wav):
+    assert m.measure(sine_wav(-20.0, channels=2)).channels == 2
+
+
+def test_probe(sine_wav):
+    info = m.probe(sine_wav(-20.0, channels=1))
+    assert (info.codec, info.sample_rate, info.channels) == ("pcm_s24le", 48000, 1)

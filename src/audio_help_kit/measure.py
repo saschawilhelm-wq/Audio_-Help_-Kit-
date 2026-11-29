@@ -6,6 +6,7 @@ The measurement follows ITU-R BS.1770 / EBU R128, the same method the platforms 
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import shutil
@@ -55,14 +56,53 @@ class Measurement:
     """Highest true peak in dBTP (dB relative to full scale, oversampled)."""
     loudness_range_lu: float
     """Loudness range (LRA) in LU: how much the level varies over the episode."""
+    channels: int | None = None
+    """Number of audio channels (1 = mono), if known."""
 
 
-def find_ffmpeg() -> str:
-    """Return the path to ffmpeg, or raise FFmpegNotFoundError with an install hint."""
-    path = shutil.which("ffmpeg")
+@dataclass(frozen=True)
+class AudioInfo:
+    """Format details of the first audio stream, as reported by ffprobe."""
+
+    codec: str
+    sample_rate: int
+    channels: int
+    bit_rate: int | None
+    sample_fmt: str | None
+
+
+def find_ffmpeg(program: str = "ffmpeg") -> str:
+    """Return the path to ffmpeg (or ffprobe, which ships with it), or raise FFmpegNotFoundError."""
+    path = shutil.which(program)
     if path is None:
         raise FFmpegNotFoundError()
     return path
+
+
+def probe(path: str | Path) -> AudioInfo:
+    """Codec, sample rate, channels and bit rate of the first audio stream."""
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"File not found: {path}")
+    cmd = [
+        find_ffmpeg("ffprobe"), "-v", "error", "-select_streams", "a:0",
+        "-show_entries", "stream=codec_name,sample_rate,channels,bit_rate,sample_fmt:format=bit_rate",
+        "-of", "json", str(path),
+    ]
+    result = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
+    try:
+        data = json.loads(result.stdout or "{}")
+        stream = data["streams"][0]
+    except (json.JSONDecodeError, KeyError, IndexError):
+        raise MeasurementError(f"ffprobe found no audio in {path.name}.") from None
+    bit_rate = stream.get("bit_rate") or data.get("format", {}).get("bit_rate")
+    return AudioInfo(
+        codec=stream["codec_name"],
+        sample_rate=int(stream["sample_rate"]),
+        channels=int(stream["channels"]),
+        bit_rate=int(bit_rate) if bit_rate and str(bit_rate).isdigit() else None,
+        sample_fmt=stream.get("sample_fmt"),
+    )
 
 
 _SUMMARY_PATTERNS = {
@@ -85,6 +125,23 @@ def parse_ebur128_summary(output: str) -> Measurement:
             raise MeasurementError(f"Could not find {key} in ffmpeg's loudness summary.")
         values[key] = float(match.group(1))  # float() understands "-inf"
     return Measurement(**values)
+
+
+_CHANNEL_LAYOUTS = {"mono": 1, "stereo": 2}
+
+
+def _parse_channels(output: str) -> int | None:
+    """Channel count from ffmpeg's input stream line, e.g. 'Audio: mp3, 44100 Hz, mono, fltp'."""
+    match = re.search(r"Stream #0:\d+.*?: Audio: [^\n]*?, \d+ Hz, ([^,\n]+)", output)
+    if match is None:
+        return None
+    layout = match.group(1).strip()
+    if layout in _CHANNEL_LAYOUTS:
+        return _CHANNEL_LAYOUTS[layout]
+    count = re.match(r"(\d+) channels", layout)
+    if count:
+        return int(count.group(1))
+    return 2 if "(" in layout or "." in layout else None  # e.g. "5.1(side)": not mono
 
 
 def measure(path: str | Path, *, dual_mono: bool = False) -> Measurement:
@@ -114,6 +171,12 @@ def measure(path: str | Path, *, dual_mono: bool = False) -> Measurement:
         tail = "\n".join(result.stderr.strip().splitlines()[-5:])
         raise MeasurementError(f"ffmpeg could not read {path.name}:\n{tail}")
     measurement = parse_ebur128_summary(result.stderr)
+    channels = _parse_channels(result.stderr)
+    if channels is not None:
+        measurement = Measurement(
+            measurement.integrated_lufs, measurement.true_peak_dbtp,
+            measurement.loudness_range_lu, channels,
+        )
     if math.isinf(measurement.true_peak_dbtp) or measurement.integrated_lufs <= -70.0:
         raise MeasurementError(f"{path.name} seems to be silent, there is nothing to measure.")
     return measurement
