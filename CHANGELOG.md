@@ -2,6 +2,13 @@
 
 All notable changes to Audio Help Kit. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `audio-help-kit app`: a simple interface in the browser, designed in Figma. Drop an episode, pick a platform, read the traffic-light report, click "Fix", save the corrected file. German and English, light and dark mode. Runs on 127.0.0.1 only, uses no external fonts or scripts, and the file never leaves the computer.
+- In the app the corrected file is offered as a download (to the Downloads folder), because a browser does not know which folder a dropped file came from. The command line keeps writing it next to the original.
+
 ## [0.1.0] - 2026-11-29
 
 First public release.

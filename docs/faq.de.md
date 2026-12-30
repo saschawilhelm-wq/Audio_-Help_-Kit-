@@ -30,7 +30,7 @@ audio-help-kit check folge.mp3 --platform all
 
 ## 4. Verändert `fix` den Klang meiner Folge? Ist mein Original sicher?
 
-Dein Original wird nie verändert. `fix` schreibt immer eine neue Datei daneben, mit `_normalized` im Namen (z. B. `folge_normalized.mp3`).
+Dein Original wird nie verändert. `fix` schreibt immer eine neue Datei daneben, mit `_normalized` im Namen (z. B. `folge_normalized.mp3`). In der App (`audio-help-kit app`) speicherst du diese neue Datei mit einem Klick, sie landet in deinem Download-Ordner.
 
 `fix` macht die ganze Folge gleichmäßig lauter oder leiser, wie wenn du einen einzigen Regler bewegst. Es komprimiert nicht, es entzerrt nicht, es „mastert“ nichts. Nur wenn das Lauterdrehen die lautesten Momente über die Spitzen-Grenze der Plattform heben würde, fängt ein Limiter diese kurzen Spitzen ab. Die Ausgabe sagt dir, wenn das passiert ist.
 

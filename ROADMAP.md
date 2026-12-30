@@ -34,8 +34,8 @@ Timelines are rough estimates for one person working part-time.
 
 ## Phase 4: Make it accessible (6 to 8 weeks)
 
-- [ ] Simple interface: drop a file, get a report, click "fix" (local web app or small desktop window)
-- [ ] German and English
+- [x] Simple interface: drop a file, get a report, click "fix" (local web app or small desktop window)
+- [x] German and English
 - [ ] Batch mode: check a whole season at once
 - [ ] "My podcast" preset: set target platforms once, then one click
 

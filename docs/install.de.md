@@ -91,6 +91,14 @@ Tipp: Statt den Dateinamen zu tippen, schreib `audio-help-kit check ` (mit Leerz
 
 Die Ausgabe ist standardmäßig auf Deutsch, mit `--lang en` auf Englisch. Beispiele stehen in den [FAQ](faq.de.md) und in der [README](../README.md#examples).
 
+Lieber klicken statt tippen? Starte die App, sie öffnet sich im Browser:
+
+```
+audio-help-kit app
+```
+
+Dort ziehst du deine Folge hinein, liest den Bericht und klickst auf „Korrigieren“. Die korrigierte Datei landet in deinem Download-Ordner. Zum Beenden drückst du im Terminal Strg+C.
+
 ## Wenn etwas nicht klappt
 
 **„audio-help-kit“ wird nicht erkannt / command not found**

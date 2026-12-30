@@ -91,6 +91,14 @@ Tip: instead of typing the file name, type `audio-help-kit check ` (with a space
 
 The output is German by default. Add `--lang en` for English. See the [examples in the README](../README.md#examples).
 
+Prefer clicking? Start the app, which opens in your browser:
+
+```
+audio-help-kit app
+```
+
+Drop your episode there, read the report and click "Fix". The corrected file goes to your Downloads folder. To stop the app, press Ctrl+C in the terminal.
+
 ## If something goes wrong
 
 **"audio-help-kit" is not recognized / command not found**

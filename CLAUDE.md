@@ -12,14 +12,15 @@ Read README.md and ROADMAP.md before starting any task. Work phase by phase, don
 - Loudness measurement via ffmpeg's `ebur128` filter (ffmpeg must be installed; check at startup and give a clear error with install hint if missing)
 - Fallback for measurement if needed: `pyloudnorm`
 - `PyYAML` to read `targets/platforms.yaml`
-- CLI first with `typer`. GUI comes in Phase 4, not before
+- CLI first with `typer`. The GUI is a local browser app (`webapp.py` + `web/`, stdlib server on 127.0.0.1, no external assets), designed in the Figma file "Audio Help Kit – App"
 - Platform targets live in `targets/platforms.yaml`, never hardcoded. Each entry has `lufs`, `true_peak`, `source_url`, `checked_on`
 - Output files are always new files next to the original, suffix `_normalized`. Never overwrite or modify the input
+  - Exception (maintainer decision): the browser app (`audio-help-kit app`, `webapp.py`) can't know a dropped file's folder, so it works on a temporary copy and offers the `_normalized` file as a download. The input is still never modified
 - Tests with `pytest`. Every check gets at least one test with a synthetic signal (generate with numpy, don't rely on real audio in tests)
 
 ## Code rules
 
-- Small modules: `measure.py`, `report.py`, `normalize.py`, `targets.py`, `cli.py`
+- Small modules: `measure.py`, `report.py`, `normalize.py`, `targets.py`, `cli.py`, `webapp.py`
 - Every check returns a structured result: `status` (ok / warning / problem), `value`, `target`, `message_de`, `message_en`, `recommendation_de`, `recommendation_en`
 - Messages are written for a podcaster. Say "your episode is too quiet for Spotify, raise the level by about 4 dB" not "integrated loudness -18.2 LUFS below target -14 LUFS"
 - German and English from the start, English is the code language, user-facing strings in both

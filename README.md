@@ -18,6 +18,18 @@ Most indie podcasts don't fail on content, they fail on sound: wrong loudness, l
 
 Three steps: Python, ffmpeg, Audio Help Kit. Step-by-step for Windows, macOS and Linux: **[docs/install.md](docs/install.md)** (Deutsch: [docs/install.de.md](docs/install.de.md)).
 
+## The app
+
+Prefer clicking to typing? Start the app:
+
+```
+audio-help-kit app
+```
+
+It opens in your browser: drop your episode, pick the platform, read the report, click "Fix", save the corrected file. It runs only on your computer and your file never leaves it. German by default, switch to English at the top right. To stop it, press Ctrl+C in the terminal.
+
+Because a browser doesn't know which folder a file came from, the app saves the corrected file to your Downloads folder instead of next to the original. The command line (`fix`, below) puts it next to the original.
+
 ## Examples
 
 Output is German by default; add `--lang en` for English.

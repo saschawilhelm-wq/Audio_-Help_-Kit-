@@ -30,7 +30,7 @@ audio-help-kit check episode.mp3 --platform all
 
 ## 4. Does `fix` change how my episode sounds? Is my original safe?
 
-Your original is never changed. `fix` always writes a new file next to it, named `..._normalized` (e.g. `episode_normalized.mp3`).
+Your original is never changed. `fix` always writes a new file next to it, named `..._normalized` (e.g. `episode_normalized.mp3`). In the app (`audio-help-kit app`) you save that new file with a click; it goes to your Downloads folder.
 
 `fix` turns the whole episode up or down by the same amount, like moving one fader. It doesn't compress, EQ or "master" anything. Only if turning it up would push the loudest moments over the platform's peak limit does a limiter catch those short peaks. The output tells you when that happened.
 
