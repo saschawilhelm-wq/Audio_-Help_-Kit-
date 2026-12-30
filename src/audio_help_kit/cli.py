@@ -238,5 +238,21 @@ def fix(
     typer.echo(t["untouched"])
 
 
+@app.command("app")
+def app_command(
+    port: int = typer.Option(0, "--port", help="Port (0 = pick a free one) / Port (0 = freien wählen)"),
+    no_browser: bool = typer.Option(False, "--no-browser", help="Don't open the browser / Browser nicht öffnen"),
+    lang: str = LANG_OPTION,
+) -> None:
+    """Start the app in your browser (runs only on this computer). / Startet die App im Browser (nur auf diesem Computer)."""
+    from .webapp import ffmpeg_available, run_app
+
+    lang = _check_lang(lang)
+    if not ffmpeg_available():
+        hint = FFmpegNotFoundError()
+        typer.secho(hint.message_en if lang == "en" else hint.message_de, fg=typer.colors.YELLOW, err=True)
+    run_app(port, open_browser=not no_browser, lang=lang)
+
+
 if __name__ == "__main__":
     app()

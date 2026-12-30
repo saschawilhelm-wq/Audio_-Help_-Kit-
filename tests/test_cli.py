@@ -94,3 +94,11 @@ def test_version():
     result = runner.invoke(app, ["--version"])
     assert result.exit_code == 0
     assert result.output.strip() == f"audio-help-kit {__version__}"
+
+
+def test_app_command_starts_server(monkeypatch):
+    calls = {}
+    monkeypatch.setattr("audio_help_kit.webapp.run_app", lambda port, open_browser, lang: calls.update(port=port, open_browser=open_browser, lang=lang))
+    result = runner.invoke(app, ["app", "--no-browser", "--port", "8123", "--lang", "en"])
+    assert result.exit_code == 0, result.output
+    assert calls == {"port": 8123, "open_browser": False, "lang": "en"}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audio Help Kit</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <span class="brand-name">Audio Help Kit</span>
+    </div>
+    <div class="lang" role="group" aria-label="Sprache / Language">
+      <button type="button" class="chip" data-lang="de">DE</button>
+      <button type="button" class="chip" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <main id="main" class="main" aria-live="polite"></main>
+
+  <footer class="footer">
+    <span class="icon" data-icon="lock" aria-hidden="true"></span>
+    <span id="privacy"></span>
+  </footer>
+
+  <input id="file-input" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.aif,.aiff,.ogg,.opus" hidden>
+</body>
+</html>
