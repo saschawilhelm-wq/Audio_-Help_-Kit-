@@ -190,12 +190,12 @@ def _read_frames(path: Path) -> _Frames:
     )
 
 
-def _speech_level(power: np.ndarray) -> float:
-    """Average level while someone talks: pauses are left out in two steps, like BS.1770 does."""
-    loud = power[power > 1e-7]
-    if not len(loud):
+def _speech_level(level: np.ndarray) -> float:
+    """Typical level while someone talks. A median, so a loud jingle or one shout doesn't shift it."""
+    sounding = level[level > -70]
+    if not len(sounding):
         return FLOOR_DB
-    return float(_db(loud[loud > loud.mean() / 10].mean()))
+    return float(np.median(sounding[sounding > np.percentile(sounding, 90) - 10]))
 
 
 def _find_dropouts(frames: _Frames, speech_db: float) -> np.ndarray:
@@ -255,7 +255,7 @@ def analyze(path: str | Path) -> Analysis:
     power = frame_power[: count * FRAMES_PER_WINDOW].reshape(count, -1).mean(axis=1)
     step = frames.seconds * FRAMES_PER_WINDOW
     level = _db(power)
-    speech_db = _speech_level(power)
+    speech_db = _speech_level(level)
 
     # Long digital silence is a gap, not a pause between words, and says nothing about noise.
     counted = np.ones(count, dtype=bool)

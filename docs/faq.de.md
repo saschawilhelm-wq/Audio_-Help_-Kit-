@@ -40,7 +40,7 @@ Gut zu wissen: Wenn eine Folge sehr leise ist, wird beim Lauterdrehen auch das H
 
 **Prüf die Datei, die du hochlädst.** Die bekommen deine Hörerinnen und Hörer.
 
-**Korrigier die unkomprimierte Datei, wenn du sie hast** (WAV, AIFF, FLAC): `fix` auf die WAV anwenden, aus der `_normalized`-WAV deine MP3 machen und diese MP3 noch einmal prüfen, denn die Umwandlung in MP3 kann die Spitzen ein wenig anheben.
+**Korrigier die unkomprimierte Datei, wenn du sie hast** (WAV, AIFF, FLAC): `fix` auf die WAV anwenden, aus der `_normalized`-WAV deine MP3 machen und diese MP3 noch einmal prüfen, denn die Umwandlung in MP3 kann die Spitzen ein wenig anheben. Auch Übersteuerung und Aussetzer findest du besser in der WAV, in einer MP3 hinterlassen sie kaum Spuren.
 
 Wenn du nur die MP3 hast, funktioniert `fix` auch damit. Die Datei wird dann noch einmal kodiert, das kostet ein klein wenig Qualität, und die Ausgabe weist dich darauf hin.
 

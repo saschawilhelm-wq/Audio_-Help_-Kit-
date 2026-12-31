@@ -9,6 +9,7 @@ Most indie podcasts don't fail on content, they fail on sound: wrong loudness, l
 ## What it does
 
 - Measures integrated loudness (LUFS), true peak and loudness range of a finished episode
+- Checks the recording itself: background noise, passages that are quieter than others, clipping, dropouts and long gaps, with the times where to listen
 - Explains in plain language what's wrong and what to do about it
 - Normalizes the file to the target of the platform you publish on, if you want it to
 - Never touches your original file; corrected audio is written as a new file
@@ -46,7 +47,28 @@ Spotify  ● Problem
     → Raise the level by about 9 dB.
   Peaks: Your loudest moments stay below the limit, nothing will distort.
     → Nothing to do here.
+...
 ```
+
+Every check also looks at the recording itself. Here is that part for a file with some noise and one clipped moment:
+
+```
+$ audio-help-kit check episode-12.wav --platform apple_podcasts --lang en
+...
+Sound of the recording  ● Warning
+  Background: Between sentences the background can be heard, for example hiss, hum or room echo. It is noticeable on headphones.
+    → What helps most is moving closer to the microphone (about a hand's width). Turn off fans, air conditioning and the fridge, and record in a room with carpet, curtains or a sofa. If it hisses even in a silent room, the recording level was often set too low and raised later. If music runs under the voice on purpose, you can ignore this.
+  Evenness: All passages are about equally loud.
+    → Nothing to do here.
+  Clipping: The sound is clipped here: 0:41. The signal was too loud and got cut off, which sounds harsh.
+    → Turning it down doesn't repair this. First check whether the original recording is clean at these places, then a new export at a lower level is enough. Otherwise set the recording level lower next time, so that even laughter stays out of the red.
+  Dropouts: No dropouts found.
+    → Nothing to do here.
+  Gaps: No long gaps found.
+    → Nothing to do here.
+```
+
+In MP3 and M4A files, clipping and dropouts leave hardly any traces. If you have the WAV, check that too.
 
 ### Check against every platform at once
 
@@ -103,6 +125,7 @@ Spotify  ● Problem
     → Mach sie um etwa 9 dB lauter.
   Spitzen: Deine lautesten Stellen bleiben unter der Grenze, da verzerrt nichts.
     → Hier ist nichts zu tun.
+...
 ```
 
 ### Platforms
@@ -124,7 +147,7 @@ The five questions podcasters ask first: [docs/faq.md](docs/faq.md) (Deutsch: [d
 
 ## Status
 
-Version 0.1: loudness check and correction on the command line. Next up: noise floor, level differences between speakers, clipping and dropouts. See [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md).
+Version 0.1, about to be released: loudness check and correction plus checks of the recording, in the browser app and on the command line. Next up: checking a whole season at once and a "My podcast" preset. See [ROADMAP.md](ROADMAP.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Who is behind this
 

@@ -40,7 +40,7 @@ One thing to know: if an episode is very quiet, turning it up also turns up back
 
 **Check the file you upload.** That is what your listeners get.
 
-**Fix the uncompressed file if you have it** (WAV, AIFF, FLAC): run `fix` on the WAV, make your MP3 from the `_normalized` WAV, and check that MP3 once more, because converting to MP3 can raise peaks slightly.
+**Fix the uncompressed file if you have it** (WAV, AIFF, FLAC): run `fix` on the WAV, make your MP3 from the `_normalized` WAV, and check that MP3 once more, because converting to MP3 can raise peaks slightly. The WAV is also the better file for finding clipping and dropouts: in an MP3 they leave hardly any traces.
 
 If you only have the MP3, `fix` works on it too. It then has to encode the file once more, which costs a tiny bit of quality, and the output tells you so.
 

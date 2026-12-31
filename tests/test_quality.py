@@ -43,6 +43,13 @@ def test_noise_is_judged_against_the_voice(check):
     assert quiet.noise_distance == pytest.approx(loud.noise_distance, abs=0.5)
 
 
+def test_loud_jingle_does_not_hide_noise(check):
+    signal = speech_like(level_db=-30, noise_db=-60)
+    before, _ = check(signal)
+    signal[: at(4)] *= 10  # 20 dB louder
+    assert check(signal)[0].noise_distance == pytest.approx(before.noise_distance, abs=1.5)
+
+
 def test_rumble_below_the_voice_counts_less(check):
     signal = speech_like()
     rumble = 0.01 * np.sin(2 * np.pi * 20 * np.arange(len(signal)) / SAMPLE_RATE)

@@ -26,11 +26,11 @@ Timelines are rough estimates for one person working part-time.
 
 ## Phase 3: More checks (6 to 8 weeks)
 
-- [ ] Noise floor detection, hints on room and mic distance
-- [ ] Level differences between speakers (interview podcasts)
-- [ ] Clipping locations with timestamps
-- [ ] Silence and dropouts
-- [ ] Every check follows the same pattern: finding, explanation, recommendation
+- [x] Noise floor detection, hints on room and mic distance
+- [x] Level differences between speakers (interview podcasts): names the quiet passages, not the person
+- [x] Clipping locations with timestamps
+- [x] Silence and dropouts
+- [x] Every check follows the same pattern: finding, explanation, recommendation
 
 ## Phase 4: Make it accessible (6 to 8 weeks)
 
