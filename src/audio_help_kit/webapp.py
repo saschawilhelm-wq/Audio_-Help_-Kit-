@@ -32,10 +32,10 @@ from .measure import (
     Measurement,
     MeasurementError,
     find_ffmpeg,
-    measure,
 )
 from .normalize import NormalizeError, normalize
-from .report import Report, build_report
+from .quality import examine
+from .report import Report, build_report, worst_status
 from .targets import Target, UnknownPlatformError, available_platforms, get_target
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
@@ -310,7 +310,7 @@ class Handler(BaseHTTPRequestHandler):
                         raise ApiError(HTTPStatus.BAD_REQUEST, "incomplete", "The file arrived incomplete.", "Die Datei kam unvollständig an.")
                     out.write(chunk)
                     remaining -= len(chunk)
-            measurement = measure(path)
+            measurement, quality = examine(path)
         except MeasurementError as exc:
             shutil.rmtree(folder, ignore_errors=True)
             raise ApiError(HTTPStatus.UNPROCESSABLE_ENTITY, "unreadable", exc.message_en, exc.message_de) from None
@@ -325,6 +325,7 @@ class Handler(BaseHTTPRequestHandler):
             "file": name,
             "measurement": measurement_dict(measurement),
             "notes": file_notes(reports[0]),
+            "recording": {"status": worst_status(quality), "checks": [dataclasses.asdict(c) for c in quality]},
             "reports": [report_dict(r) for r in reports],
         })
 

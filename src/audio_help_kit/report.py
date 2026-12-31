@@ -39,6 +39,10 @@ class CheckResult:
         return self.recommendation_en if lang == "en" else self.recommendation_de
 
 
+def worst_status(checks: list[CheckResult]) -> Status:
+    return max((c.status for c in checks), key=_SEVERITY.__getitem__, default="ok")
+
+
 @dataclass(frozen=True)
 class Report:
     target: Target
@@ -48,7 +52,7 @@ class Report:
     @property
     def status(self) -> Status:
         """Worst status of all checks."""
-        return max((c.status for c in self.checks), key=_SEVERITY.__getitem__, default="ok")
+        return worst_status(self.checks)
 
 
 def _about_db(diff: float) -> int:

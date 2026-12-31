@@ -102,3 +102,10 @@ def test_app_command_starts_server(monkeypatch):
     result = runner.invoke(app, ["app", "--no-browser", "--port", "8123", "--lang", "en"])
     assert result.exit_code == 0, result.output
     assert calls == {"port": 8123, "open_browser": False, "lang": "en"}
+
+
+def test_check_reports_the_recording_once(sine_wav):
+    result = runner.invoke(app, ["check", str(sine_wav(-20.0)), "--platform", "all"])
+    assert result.exit_code == 0, result.output
+    assert result.output.count("Klang der Aufnahme") == 1
+    assert "Hintergrund:" in result.output and "Aussetzer:" in result.output

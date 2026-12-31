@@ -14,6 +14,7 @@ keywords = ["podcast", "loudness", "lufs", "normalization", "ebu-r128"]
 requires-python = ">=3.11"
 dependencies = [
     "typer>=0.12",
+    "numpy>=1.26",
     "pyloudnorm>=0.1.1",
     "PyYAML>=6.0",
 ]

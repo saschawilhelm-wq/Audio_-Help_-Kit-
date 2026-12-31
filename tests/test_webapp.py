@@ -82,6 +82,8 @@ def test_check_returns_plain_language_report(server, sine_wav):
     loudness = report["checks"][0]
     assert {"status", "value", "target", "message_de", "message_en", "recommendation_de", "recommendation_en"} <= loudness.keys()
     assert "etwa 6 dB lauter" in loudness["recommendation_de"]
+    assert data["recording"]["status"] in ("ok", "warning", "problem")
+    assert {"noise", "clipping", "dropouts", "silence"} <= {c["check"] for c in data["recording"]["checks"]}
     assert hashlib.sha256(src.read_bytes()).hexdigest() == original
 
 

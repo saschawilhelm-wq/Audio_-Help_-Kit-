@@ -33,7 +33,11 @@ const TEXT = {
     measured: "Gemessen: Lautheit {i} LUFS · höchste Spitze {tp} dBTP · Schwankung {lra} LU",
     otherFile: "Andere Datei",
     status: { ok: "In Ordnung", warning: "Achtung", problem: "Problem" },
-    checks: { loudness: "Lautstärke", true_peak: "Spitzen", mono: "Kanäle" },
+    checks: {
+      loudness: "Lautstärke", true_peak: "Spitzen", mono: "Kanäle", noise: "Hintergrund",
+      levels: "Gleichmäßigkeit", clipping: "Übersteuerung", dropouts: "Aussetzer", silence: "Lücken",
+    },
+    recording: "Klang der Aufnahme",
     unverified: "{p} veröffentlicht keinen offiziellen Zielwert. Der Wert ist eine Empfehlung von Audio Help Kit.",
     fixFor: "Für {p} korrigieren",
     fixNote: "Dein Original bleibt unverändert. Du bekommst eine neue Datei mit „_normalized“ im Namen.",
@@ -78,7 +82,11 @@ const TEXT = {
     measured: "Measured: loudness {i} LUFS · highest peak {tp} dBTP · variation {lra} LU",
     otherFile: "Other file",
     status: { ok: "OK", warning: "Warning", problem: "Problem" },
-    checks: { loudness: "Loudness", true_peak: "Peaks", mono: "Channels" },
+    checks: {
+      loudness: "Loudness", true_peak: "Peaks", mono: "Channels", noise: "Background",
+      levels: "Evenness", clipping: "Clipping", dropouts: "Dropouts", silence: "Gaps",
+    },
+    recording: "Sound of the recording",
     unverified: "{p} publishes no official target. The value is a recommendation by Audio Help Kit.",
     fixFor: "Fix for {p}",
     fixNote: "Your original stays untouched. You get a new file with “_normalized” in its name.",
@@ -274,13 +282,17 @@ function screenReport() {
       h("div", { class: "stack-xs grow" }, h("p", { class: "t-heading" }, c.file), h("p", { class: "t-small muted" }, measuredLine(c.measurement))),
       button(t("otherFile"), "secondary", () => show("start"))),
   ];
-  if (c.notes.length) out.push(h("section", { class: "card" }, c.notes.map(finding)));
+  const recording = h("section", { class: "card", "aria-label": t("recording") },
+    h("div", { class: "card-head" }, h("h2", { class: "t-heading" }, t("recording")), badge(c.recording.status)),
+    h("div", { class: "divider" }),
+    [...c.recording.checks, ...c.notes].map(finding));
+  if (!single) out.push(recording); // below five platform cards nobody would find it
   for (const r of c.reports) out.push(reportCard(r, !single));
   if (single) {
     const p = c.reports[0].platform;
     out.push(h("div", { class: "stack" },
       h("div", {}, button(t("fixFor", { p: p.name }), "primary", () => fixFor(p.key))),
-      h("p", { class: "t-small muted" }, t("fixNote"))));
+      h("p", { class: "t-small muted" }, t("fixNote"))), recording);
   }
   return out;
 }

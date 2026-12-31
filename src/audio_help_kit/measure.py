@@ -32,6 +32,8 @@ FFMPEG_INSTALL_HINT_DE = (
     "Weitere Möglichkeiten: https://ffmpeg.org/download.html"
 )
 
+LOSSY_CODECS = {"mp3", "aac", "opus", "vorbis"}
+
 
 class FFmpegNotFoundError(RuntimeError):
     """ffmpeg is not installed or not on the PATH."""

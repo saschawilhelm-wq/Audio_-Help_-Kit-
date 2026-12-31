@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
-from .measure import AudioInfo, Measurement, find_ffmpeg, measure, probe
+from .measure import LOSSY_CODECS, AudioInfo, Measurement, find_ffmpeg, measure, probe
 from .targets import Target
 
 OUTPUT_SUFFIX = "_normalized"
@@ -36,7 +36,6 @@ OVERSAMPLING = 4
 LIMITER_ATTACK_MS = 5
 LIMITER_RELEASE_MS = 100
 
-LOSSY_CODECS = {"mp3", "aac", "opus", "vorbis"}
 _ENCODERS = {"mp3": "libmp3lame", "aac": "aac", "opus": "libopus", "vorbis": "libvorbis"}
 _DEFAULT_BITRATE = 128_000
 

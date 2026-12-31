@@ -77,3 +77,18 @@ def burst_wav(tmp_path):
         return write_wav(tmp_path / "bursts.wav", signal, channels=channels)
 
     return make
+
+
+def speech_like(seconds: float = 40.0, level_db: float = -20.0, noise_db: float = -80.0, seed: int = 1) -> np.ndarray:
+    """Noise shaped like talking: syllables with short gaps, a longer pause every few seconds.
+
+    ``level_db`` is the RMS level while "talking", ``noise_db`` the RMS level of the constant background.
+    """
+    rng = np.random.default_rng(seed)
+    count = int(seconds * SAMPLE_RATE)
+    t = np.arange(count) / SAMPLE_RATE
+    voice = np.sin(2 * np.pi * 180 * t) + 0.6 * np.sin(2 * np.pi * 550 * t) + 0.3 * np.sin(2 * np.pi * 1700 * t)
+    voice *= 10 ** (level_db / 20) / np.sqrt(np.mean(voice**2))
+    syllables = np.clip(3 * np.sin(2 * np.pi * 3 * t) + 1.5, 0, 1)  # swells in and out three times a second
+    talking = np.clip(20 * (3.0 - t % 3.6), 0, 1)  # 3 s of talking, 0.6 s of pause
+    return voice * syllables * talking + rng.standard_normal(count) * 10 ** (noise_db / 20)

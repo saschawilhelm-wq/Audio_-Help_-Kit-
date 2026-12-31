@@ -10,9 +10,10 @@ from pathlib import Path
 import typer
 
 from . import __version__
-from .measure import FFmpegNotFoundError, Measurement, MeasurementError, find_ffmpeg, measure
+from .measure import FFmpegNotFoundError, Measurement, MeasurementError, find_ffmpeg
 from .normalize import NormalizeError, normalize
-from .report import CheckResult, Report, build_report
+from .quality import examine
+from .report import CheckResult, Report, Status, build_report, worst_status
 from .targets import Target, UnknownPlatformError, available_platforms, get_target
 
 app = typer.Typer(
@@ -27,13 +28,20 @@ STATUS_LABEL = {
 }
 STATUS_COLOR = {"ok": typer.colors.GREEN, "warning": typer.colors.YELLOW, "problem": typer.colors.RED}
 CHECK_LABEL = {
-    "de": {"loudness": "Lautstärke", "true_peak": "Spitzen", "mono": "Kanäle"},
-    "en": {"loudness": "Loudness", "true_peak": "Peaks", "mono": "Channels"},
+    "de": {
+        "loudness": "Lautstärke", "true_peak": "Spitzen", "mono": "Kanäle", "noise": "Hintergrund",
+        "levels": "Gleichmäßigkeit", "clipping": "Übersteuerung", "dropouts": "Aussetzer", "silence": "Lücken",
+    },
+    "en": {
+        "loudness": "Loudness", "true_peak": "Peaks", "mono": "Channels", "noise": "Background",
+        "levels": "Evenness", "clipping": "Clipping", "dropouts": "Dropouts", "silence": "Gaps",
+    },
 }
 TEXT = {
     "de": {
         "measured": "Gemessen: Lautheit {i} LUFS, höchste Spitze {tp} dBTP, Schwankung {lra} LU",
         "unverified": "Hinweis: {name} veröffentlicht keinen offiziellen Zielwert. Der Wert ist eine Empfehlung von Audio Help Kit.",
+        "recording": "Klang der Aufnahme",
         "before": "Vorher",
         "after": "Nachher",
         "written": "Neue Datei gespeichert: {path}",
@@ -53,6 +61,7 @@ TEXT = {
     "en": {
         "measured": "Measured: loudness {i} LUFS, highest peak {tp} dBTP, variation {lra} LU",
         "unverified": "Note: {name} publishes no official target. The value is a recommendation by Audio Help Kit.",
+        "recording": "Sound of the recording",
         "before": "Before",
         "after": "After",
         "written": "New file saved: {path}",
@@ -125,9 +134,9 @@ def _target(name: str, lang: str) -> Target:
         raise  # unreachable, keeps type checkers happy
 
 
-def _measure(file: Path, lang: str) -> Measurement:
+def _examine(file: Path, lang: str) -> tuple[Measurement, list[CheckResult]]:
     try:
-        return measure(file)
+        return examine(file)
     except FileNotFoundError:
         _fail(TEXT[lang]["not_found"].format(path=file))
     except MeasurementError as exc:
@@ -158,12 +167,14 @@ def _print_file_notes(report: Report, lang: str) -> None:
             _print_check(check, lang)
 
 
-def _print_report(report: Report, lang: str, title: str | None = None, show_measurement: bool = False) -> None:
-    status = report.status
-    heading = title or report.target.name
+def _print_heading(heading: str, status: Status, lang: str) -> None:
     typer.echo("")
     typer.secho(f"{heading}  ", bold=True, nl=False)
     typer.secho(f"● {STATUS_LABEL[lang][status]}", fg=STATUS_COLOR[status], bold=True)
+
+
+def _print_report(report: Report, lang: str, title: str | None = None, show_measurement: bool = False) -> None:
+    _print_heading(title or report.target.name, report.status, lang)
     if show_measurement:
         _print_measurement(report.measurement, lang, indent="  ")
     for check in report.checks:
@@ -187,13 +198,16 @@ def check(
         if platform.lower() == "all"
         else [_target(platform, lang)]
     )
-    measurement = _measure(file, lang)
+    measurement, quality = _examine(file, lang)
     reports = [build_report(measurement, target) for target in targets]
     typer.secho(file.name, bold=True)
     _print_measurement(measurement, lang)
     _print_file_notes(reports[0], lang)
     for report in reports:
         _print_report(report, lang)
+    _print_heading(TEXT[lang]["recording"], worst_status(quality), lang)
+    for finding in quality:
+        _print_check(finding, lang)
 
 
 @app.command()
